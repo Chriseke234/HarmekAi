@@ -89,7 +89,7 @@ export function FloatingMascotChat() {
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
       {/* Slide-Up Chat Window */}
       <div
-        className={`mb-3 w-[360px] max-w-[calc(100vw-2rem)] origin-bottom-right overflow-hidden rounded-2xl border border-cyan-300/25 bg-[#061218]/95 shadow-[0_24px_64px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`mb-3 w-[360px] max-w-[calc(100vw-2rem)] origin-bottom-right overflow-hidden rounded-2xl border border-[#262626] bg-[#121212]/95 shadow-[0_24px_64px_rgba(0,0,0,0.75)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           open
             ? "pointer-events-auto scale-100 opacity-100 translate-y-0"
             : "pointer-events-none scale-95 opacity-0 translate-y-3 h-0 mb-0 border-0"
@@ -97,9 +97,9 @@ export function FloatingMascotChat() {
         aria-hidden={!open}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-cyan-300/15 bg-gradient-to-r from-[#081C24] to-[#0B2832] px-4 py-3">
+        <div className="flex items-center justify-between border-b border-[#262626] bg-[#0E0E0E] px-4 py-3">
           <div className="flex items-center gap-3">
-            <span className="relative h-10 w-10 overflow-hidden rounded-full border border-cyan-300/50 bg-white">
+            <span className="relative h-10 w-10 overflow-hidden rounded-full border border-[#383838] bg-white">
               <Image
                 src="/harmek-mascot.jpg"
                 alt="HARMEK AI mascot"
@@ -109,9 +109,9 @@ export function FloatingMascotChat() {
               />
             </span>
             <div>
-              <p className="text-sm font-semibold text-white">HARMEK AI</p>
-              <p className="flex items-center gap-1.5 text-[11px] text-cyan-200/85">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+              <p className="font-display text-sm font-medium text-[#FAFAFA]">HARMEK AI</p>
+              <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#A3A3A3]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#FAFAFA]" />
                 Native Engine Live
               </p>
             </div>
@@ -120,7 +120,7 @@ export function FloatingMascotChat() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close HARMEK chat"
-            className="rounded-lg p-1.5 text-slate-300 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+            className="rounded-lg p-1.5 text-[#A3A3A3] transition-colors hover:bg-white/10 hover:text-[#FAFAFA] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -136,8 +136,8 @@ export function FloatingMascotChat() {
               <div
                 className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
                   m.role === "user"
-                    ? "bg-cyan-400 text-[#041318] font-medium"
-                    : "border border-cyan-300/15 bg-[#0A1E27] text-slate-100"
+                    ? "bg-[#FFFFFF] text-[#0A0A0A] font-medium"
+                    : "border border-[#262626] bg-[#1C1C1C] text-[#FAFAFA]"
                 }`}
               >
                 {m.content}
@@ -145,7 +145,7 @@ export function FloatingMascotChat() {
             </div>
           ))}
           {sending ? (
-            <div className="flex items-center gap-2 text-xs text-cyan-200/80">
+            <div className="flex items-center gap-2 text-xs text-[#A3A3A3]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               HARMEK is thinking...
             </div>
@@ -154,14 +154,14 @@ export function FloatingMascotChat() {
         </div>
 
         {/* Quick Reply Chips */}
-        <div className="flex flex-wrap gap-1.5 border-t border-cyan-300/10 bg-[#050E13] px-3 pt-2.5 pb-1.5">
+        <div className="flex flex-wrap gap-1.5 border-t border-[#262626] bg-[#0E0E0E] px-3 pt-2.5 pb-1.5">
           {STARTER_CHIPS.map((chip) => (
             <button
               key={chip}
               type="button"
               disabled={sending}
               onClick={() => sendQuestion(chip)}
-              className="rounded-full border border-cyan-300/20 bg-[#081820] px-2.5 py-1 text-[11px] text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-[#0D2530] disabled:opacity-50 cursor-pointer"
+              className="rounded-full border border-[#262626] bg-[#121212] px-2.5 py-1 text-[11px] text-[#D4D4D4] transition-colors hover:border-[#383838] hover:bg-[#1C1C1C] hover:text-[#FAFAFA] disabled:opacity-50 cursor-pointer"
             >
               {chip}
             </button>
@@ -174,28 +174,28 @@ export function FloatingMascotChat() {
             e.preventDefault();
             sendQuestion(input);
           }}
-          className="flex items-center gap-2 border-t border-cyan-300/15 bg-[#050E13] p-3"
+          className="flex items-center gap-2 border-t border-[#262626] bg-[#0E0E0E] p-3"
         >
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask HARMEK anything..."
-            className="h-9 flex-1 rounded-lg border border-cyan-300/20 bg-[#08161D] px-3 text-xs text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
+            className="h-9 flex-1 rounded-lg border border-[#262626] bg-[#121212] px-3 text-xs text-[#FAFAFA] placeholder:text-[#8F8F8F] focus:border-[#FAFAFA] focus:outline-none"
           />
           <button
             type="submit"
             disabled={sending || !input.trim()}
             aria-label="Send message"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-400 text-[#041318] transition-colors hover:bg-cyan-300 disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#FFFFFF] text-[#0A0A0A] transition-colors hover:bg-[#E5E5E5] disabled:opacity-50 cursor-pointer"
           >
             <Send className="h-4 w-4" />
           </button>
         </form>
 
-        <div className="border-t border-cyan-300/10 bg-[#040B0F] px-3 py-2 text-center text-[11px] text-slate-400">
+        <div className="border-t border-[#262626] bg-[#0A0A0A] px-3 py-2 text-center text-[11px] text-[#8F8F8F]">
           Want this on your website?{" "}
-          <Link href="/get-started" className="font-medium text-cyan-300 hover:underline">
+          <Link href="/get-started" className="font-medium text-[#FAFAFA] hover:underline">
             Start 14-day free trial
           </Link>
         </div>
@@ -206,9 +206,9 @@ export function FloatingMascotChat() {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? "Close HARMEK AI chat" : "Chat with HARMEK AI mascot"}
-        className="group relative flex items-center gap-2.5 rounded-full border border-cyan-300/40 bg-[#071820]/95 p-1.5 pr-4 shadow-[0_12px_36px_rgba(6,182,212,0.28)] backdrop-blur-md transition-all hover:scale-[1.03] hover:border-cyan-300/75 cursor-pointer animate-harmek-float"
+        className="group relative flex items-center gap-2.5 rounded-full border border-[#383838] bg-[#121212]/95 p-1.5 pr-4 shadow-[0_14px_40px_rgba(0,0,0,0.65)] backdrop-blur-md transition-all hover:scale-[1.03] hover:border-[#FAFAFA]/60 cursor-pointer animate-harmek-float"
       >
-        <span className="relative h-12 w-12 overflow-hidden rounded-full border border-cyan-300/50 bg-white">
+        <span className="relative h-12 w-12 overflow-hidden rounded-full border border-[#383838] bg-white">
           <Image
             src="/harmek-mascot.jpg"
             alt="HARMEK AI mascot"
@@ -218,12 +218,12 @@ export function FloatingMascotChat() {
           />
         </span>
         <div className="text-left">
-          <p className="text-xs font-semibold text-white">Ask HARMEK</p>
-          <p className="text-[10px] text-cyan-200/85">Live assistant</p>
+          <p className="font-display text-xs font-medium text-[#FAFAFA]">Ask HARMEK</p>
+          <p className="font-mono text-[10px] text-[#A3A3A3]">Live assistant</p>
         </div>
         <span
           aria-hidden="true"
-          className="absolute -top-0.5 left-10 h-3 w-3 rounded-full bg-cyan-400 ring-2 ring-[#071820]"
+          className="absolute -top-0.5 left-10 h-3 w-3 rounded-full bg-[#FAFAFA] ring-2 ring-[#121212]"
         />
       </button>
     </div>

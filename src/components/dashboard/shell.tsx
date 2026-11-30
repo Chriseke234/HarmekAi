@@ -7,6 +7,7 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  BrainCircuit,
   CreditCard,
   LayoutDashboard,
   LogOut,
@@ -29,6 +30,7 @@ import type { IntelligenceMode, TrialStatus } from "@/types/database";
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/assistant", label: "AI Assistant", icon: Bot },
+  { href: "/dashboard/intelligence", label: "Intelligence", icon: BrainCircuit },
   { href: "/dashboard/conversations", label: "Conversations", icon: MessageSquare },
   { href: "/dashboard/contacts", label: "Contacts", icon: UserSquare2 },
   { href: "/dashboard/knowledge", label: "Knowledge Base", icon: BookOpen },

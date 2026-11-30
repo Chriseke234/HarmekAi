@@ -67,9 +67,9 @@ export function CinematicSignalCanvas() {
           const dy = p.y - q.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < maxDist) {
-            const lineAlpha = (1 - dist / maxDist) * 0.16;
-            ctx.strokeStyle = `rgba(103, 232, 249, ${lineAlpha.toFixed(3)})`;
-            ctx.lineWidth = 0.8;
+            const lineAlpha = (1 - dist / maxDist) * 0.14;
+            ctx.strokeStyle = `rgba(250, 250, 250, ${lineAlpha.toFixed(3)})`;
+            ctx.lineWidth = 0.75;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
@@ -77,8 +77,8 @@ export function CinematicSignalCanvas() {
           }
         }
 
-        // Luminous node particle
-        ctx.fillStyle = `rgba(165, 243, 252, ${p.alpha.toFixed(3)})`;
+        // Luminous monochrome node particle
+        ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();

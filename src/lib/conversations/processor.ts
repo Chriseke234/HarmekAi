@@ -1,6 +1,10 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { decryptSecret } from "@/lib/security/crypto";
 import { routeIntelligenceRequest } from "@/lib/intelligence/router";
+import {
+  loadContactIntelligenceContext,
+  persistTurnIntelligence,
+} from "@/lib/intelligence/pipeline";
 import { buildNativeConversationSummary } from "@/lib/intelligence/native/engine";
 import { mapIntentToCategory } from "@/lib/automations/engine";
 import { evaluateTrialStatus } from "@/lib/billing/trial";
@@ -195,6 +199,13 @@ export async function processCustomerMessage(params: {
       content: m.content as string,
     }));
 
+  // Load cross-session Contextual Memory, Customer Intelligence Profile & Product Affinities
+  const contactIntel = await loadContactIntelligenceContext(
+    admin,
+    params.workspaceId,
+    conversation.contact_id
+  );
+
   const routeResult = await routeIntelligenceRequest({
     message: params.content,
     assistant: ctx.assistant,
@@ -202,6 +213,10 @@ export async function processCustomerMessage(params: {
     knowledge: ctx.knowledge,
     conversation,
     recentHistory,
+    contactMemories: contactIntel.contactMemories,
+    customerProfile: contactIntel.customerProfile,
+    contactAffinities: contactIntel.contactAffinities,
+    coOccurrenceScores: contactIntel.coOccurrenceScores,
     enhancedApiKey: ctx.enhancedApiKey,
     isSimulator: conversation.channel === "simulator",
   });
@@ -352,6 +367,37 @@ export async function processCustomerMessage(params: {
       severity: "warn",
       message: routeResult.fallbackError,
       details: { conversation_id: conversation.id },
+    });
+  }
+
+  // Persist Six-Capability Intelligence artifacts (Memory, Customer Profile, Affinities, Sales Signals, Follow-Up Plan)
+  if (conversation.channel !== "simulator") {
+    const contactRow = conversation.contact_id
+      ? (
+          await admin
+            .from("contacts")
+            .select("full_name, consent_preferences")
+            .eq("id", conversation.contact_id)
+            .maybeSingle()
+        ).data
+      : null;
+
+    await persistTurnIntelligence({
+      supabase: admin,
+      workspaceId: params.workspaceId,
+      conversationId: conversation.id,
+      contactId: conversation.contact_id,
+      customerMessage: params.content,
+      customerMessageId: customerMsg.id,
+      channel: conversation.channel === "whatsapp" ? "whatsapp" : "website",
+      businessName: ctx.knowledge.businessProfile?.business_name ?? "our business",
+      assistantName: ctx.assistant.name,
+      settings: ctx.settings,
+      routerResult: routeResult,
+      existingContext: contactIntel,
+      contact: contactRow as { full_name: string | null; consent_preferences: { chat_persistence?: boolean; follow_up_messages?: boolean } } | null,
+      saleCompleted: conversation.sale_completed,
+      humanTakeover: conversation.human_takeover || routeResult.shouldEscalate,
     });
   }
 

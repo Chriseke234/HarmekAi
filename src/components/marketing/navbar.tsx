@@ -34,15 +34,13 @@ export function MarketingNavbar() {
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
         isHome && !scrolled
           ? "border-b border-transparent bg-transparent"
-          : isHome
-            ? "border-b border-cyan-300/15 bg-[#061015]/85 backdrop-blur-md"
-            : "border-b border-[#262626] bg-[#0A0A0A]/92 backdrop-blur-md"
+          : "border-b border-[#262626] bg-[#0A0A0A]/92 backdrop-blur-md"
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
           <HarmekLogo className="h-8 w-8" />
-          <span className="text-base font-semibold tracking-wide text-white">
+          <span className="font-display text-lg font-medium tracking-tight text-[#FAFAFA]">
             HARMEK AI
           </span>
         </Link>
@@ -57,8 +55,8 @@ export function MarketingNavbar() {
                 className={cn(
                   "rounded-md px-3.5 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "text-white bg-white/10"
-                    : "text-slate-200/85 hover:text-white"
+                    ? "text-[#FAFAFA] bg-white/10"
+                    : "text-[#A3A3A3] hover:text-[#FAFAFA]"
                 )}
               >
                 {link.label}
@@ -67,12 +65,7 @@ export function MarketingNavbar() {
           })}
           <Link
             href="/get-started"
-            className={cn(
-              "ml-3 inline-flex h-9 items-center justify-center rounded-lg px-4 text-sm font-semibold transition-all",
-              isHome
-                ? "bg-cyan-400/90 text-[#041318] hover:bg-cyan-300 shadow-[0_0_24px_rgba(34,211,238,0.22)]"
-                : "bg-white text-[#0A0A0A] hover:bg-[#E5E5E5]"
-            )}
+            className="ml-3 inline-flex h-9 items-center justify-center rounded-lg bg-[#FFFFFF] px-4 text-sm font-semibold text-[#0A0A0A] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E5E5E5]"
           >
             Get Started
           </Link>
@@ -80,7 +73,7 @@ export function MarketingNavbar() {
 
         <button
           type="button"
-          className="inline-flex items-center justify-center rounded-lg p-2 text-slate-200 hover:bg-white/10 hover:text-white md:hidden"
+          className="inline-flex items-center justify-center rounded-lg p-2 text-[#A3A3A3] hover:bg-white/10 hover:text-[#FAFAFA] md:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Toggle navigation menu"
         >
@@ -89,14 +82,14 @@ export function MarketingNavbar() {
       </div>
 
       {mobileOpen ? (
-        <div className="border-t border-cyan-300/15 bg-[#061015]/95 px-4 py-4 backdrop-blur-lg md:hidden">
+        <div className="border-t border-[#262626] bg-[#0A0A0A]/95 px-4 py-4 backdrop-blur-lg md:hidden">
           <div className="flex flex-col space-y-1">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#D4D4D4] hover:bg-white/10 hover:text-[#FAFAFA]"
               >
                 {link.label}
               </Link>
