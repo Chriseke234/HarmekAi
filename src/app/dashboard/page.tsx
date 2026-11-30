@@ -69,28 +69,36 @@ export default async function DashboardOverviewPage() {
   const leadsCaptured = conversations.filter((c) => c.lead_captured).length;
 
   const stats = [
-    { label: "Total Conversations", value: totalConversations, icon: MessageSquare },
-    { label: "AI-Handled", value: aiHandled, icon: Bot },
-    { label: "Human-Handled", value: humanHandled, icon: UserCheck },
-    { label: "Escalated", value: escalated, icon: AlertTriangle },
-    { label: "Unanswered Questions", value: unanswered.length, icon: HelpCircle },
-    { label: "Leads Captured", value: leadsCaptured, icon: Users },
+    { label: "Total Chats", value: totalConversations, icon: MessageSquare },
+    { label: "Answered by HARMEK", value: aiHandled, icon: Bot },
+    { label: "Handled by Your Team", value: humanHandled, icon: UserCheck },
+    { label: "Waiting for Your Team", value: escalated, icon: AlertTriangle },
+    { label: "Questions to Answer", value: unanswered.length, icon: HelpCircle },
+    { label: "New Leads", value: leadsCaptured, icon: Users },
   ];
+
+  const statusLabel = (status: string) => {
+    if (status === "waiting_for_human") return "Waiting for team";
+    if (status === "assigned") return "With your team";
+    if (status === "ai_handling") return "HARMEK replying";
+    if (status === "resolved") return "Resolved";
+    return "Open";
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Overview</h1>
+          <h1 className="font-display text-3xl font-medium tracking-tight text-white">Overview</h1>
           <p className="mt-1 text-sm text-[#A3A3A3]">
-            Real-time customer engagement activity for {ctx.workspace.name}.
+            See how your customers are chatting with {ctx.workspace.name} today.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
           {!assistantRes.data?.is_active ? (
             <Link href="/onboarding">
               <Button>
-                Complete Setup &amp; Activate
+                Finish Setup &amp; Go Live
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
@@ -113,24 +121,26 @@ export default async function DashboardOverviewPage() {
             <div>
               <p className="text-sm font-semibold text-white">
                 {trialSummary.status === "not_started"
-                  ? "14-Day Free Trial Ready — Starts When You Activate Sage"
+                  ? "14-Day Free Trial Ready — Starts When You Turn On Your Assistant"
                   : trialSummary.status === "active"
                     ? `14-Day Free Trial Active — ${trialSummary.daysRemaining} day${
                         trialSummary.daysRemaining === 1 ? "" : "s"
-                      } remaining`
+                      } left`
                     : trialSummary.status === "expired"
-                      ? "Your 14-Day Trial Has Ended — Review Your Performance Report"
-                      : "Subscription Active"}
+                      ? "Your 14-Day Trial Has Ended — See Your Results"
+                      : "Plan Active"}
               </p>
               <p className="text-xs text-[#A3A3A3]">
                 Assistant status:{" "}
-                {assistantRes.data?.is_active ? "Active and ready" : "Inactive (draft mode)"}
+                {assistantRes.data?.is_active
+                  ? "Live and replying to customers"
+                  : "Paused (not live yet)"}
               </p>
             </div>
           </div>
           <Link href="/dashboard/billing">
             <Button variant="outline" size="sm">
-              Trial &amp; Report
+              View Trial &amp; Plan
             </Button>
           </Link>
         </CardContent>
@@ -156,22 +166,22 @@ export default async function DashboardOverviewPage() {
         })}
       </div>
 
-      {/* Recent Activity & Knowledge Gaps */}
+      {/* Recent Activity & Unanswered Questions */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Recent Conversations</CardTitle>
-            <CardDescription>Latest customer chats from your live channels.</CardDescription>
+            <CardTitle>Recent Customer Chats</CardTitle>
+            <CardDescription>The latest messages from your website and WhatsApp.</CardDescription>
           </CardHeader>
           <CardContent>
             {conversations.length === 0 ? (
               <EmptyState
                 icon={<MessageSquare className="h-5 w-5" />}
-                title="No customer conversations yet"
-                description="Install the website chat widget or test your assistant in the AI Assistant tab."
+                title="No customer chats yet"
+                description="Add the chat button to your website or try a test chat in the AI Assistant tab."
                 action={
                   <Link href="/dashboard/integrations">
-                    <Button size="sm">Get Widget Script</Button>
+                    <Button size="sm">Add Chat to Website</Button>
                   </Link>
                 }
               />
@@ -200,7 +210,7 @@ export default async function DashboardOverviewPage() {
                             : "secondary"
                       }
                     >
-                      {conv.status.replace(/_/g, " ")}
+                      {statusLabel(conv.status)}
                     </Badge>
                   </Link>
                 ))}
@@ -211,17 +221,17 @@ export default async function DashboardOverviewPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Unanswered Questions (Knowledge Gaps)</CardTitle>
+            <CardTitle>Questions HARMEK Couldn&apos;t Answer Yet</CardTitle>
             <CardDescription>
-              Questions Harmek could not answer with high confidence.
+              Add an answer once and HARMEK will handle these automatically next time.
             </CardDescription>
           </CardHeader>
           <CardContent>
             {unanswered.length === 0 ? (
               <EmptyState
                 icon={<HelpCircle className="h-5 w-5" />}
-                title="No open knowledge gaps"
-                description="Whenever a customer asks something outside your Knowledge Base, Harmek logs it here for your review."
+                title="All caught up"
+                description="If a customer asks something that isn't in your business info yet, it will show up here so you can add an answer."
               />
             ) : (
               <div className="space-y-2.5">
@@ -233,7 +243,7 @@ export default async function DashboardOverviewPage() {
                     <span className="truncate pr-3 text-[#FAFAFA]">{q.question}</span>
                     <Link href="/dashboard/knowledge">
                       <Button variant="ghost" size="sm">
-                        Add FAQ
+                        Add Answer
                       </Button>
                     </Link>
                   </div>

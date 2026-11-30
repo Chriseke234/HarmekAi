@@ -7,6 +7,7 @@ import {
   Archive,
   BrainCircuit,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Download,
   PauseCircle,
@@ -48,19 +49,62 @@ interface IntelligencePayload {
   };
 }
 
-export default function IntelligenceHubPage() {
+const STAGE_LABELS: Record<string, string> = {
+  awareness: "Just browsing",
+  consideration: "Comparing options",
+  decision: "Ready to buy",
+  post_purchase: "Returning customer",
+  at_risk: "Needs attention",
+};
+
+const SENSITIVITY_LABELS: Record<string, string> = {
+  budget: "Looking for value",
+  mid_range: "Balanced",
+  premium: "Quality-focused",
+  unknown: "Not clear yet",
+};
+
+const MEMORY_TYPE_LABELS: Record<string, string> = {
+  preference: "Preference",
+  budget: "Budget",
+  need: "Need",
+  objection: "Concern",
+  product_interest: "Interested in",
+  timeline: "Timing",
+  personal_context: "Note",
+};
+
+const SIGNAL_CATEGORY_LABELS: Record<string, string> = {
+  buying_signal: "Buying sign",
+  objection: "Customer concern",
+  upsell_opportunity: "Larger order",
+  churn_risk: "Needs care",
+};
+
+const FOLLOWUP_STATUS_LABELS: Record<string, string> = {
+  scheduled: "Scheduled",
+  sent: "Sent",
+  cancelled_replied: "Stopped — customer replied",
+  cancelled_opted_out: "Stopped — opted out",
+  cancelled_converted: "Stopped — order placed",
+  stopped_max_attempts: "Stopped — limit reached",
+  failed: "Could not send",
+};
+
+export default function CustomerInsightsPage() {
   const [tab, setTab] = useState<TabKey>("customer");
   const [data, setData] = useState<IntelligencePayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   // Follow-up settings form state
   const [autoFollowup, setAutoFollowup] = useState(false);
   const [maxAttempts, setMaxAttempts] = useState(2);
   const [minDelayHours, setMinDelayHours] = useState(24);
 
-  // New eval test case form state
+  // Practice question form state
   const [newTitle, setNewTitle] = useState("");
   const [newPrompt, setNewPrompt] = useState("");
   const [newFacts, setNewFacts] = useState("");
@@ -96,21 +140,21 @@ export default function IntelligenceHubPage() {
       });
       const json = (await res.json()) as Record<string, unknown>;
       if (!res.ok) {
-        setFeedback(String(json.error ?? "Action failed."));
+        setFeedback(String(json.error ?? "Something went wrong. Please try again."));
       } else {
         if (action === "run_evaluations") {
-          setFeedback(`Evaluated ${json.evaluated ?? 0} recent conversations.`);
+          setFeedback(`Checked ${json.evaluated ?? 0} recent customer chats.`);
         } else if (action === "run_test_suite") {
-          setFeedback(`Regression suite complete: ${json.passed ?? 0}/${json.total ?? 0} passed.`);
+          setFeedback(`Quality check complete: ${json.passed ?? 0} of ${json.total ?? 0} passed.`);
         } else if (action === "update_followup_settings") {
-          setFeedback("Autonomous follow-up guardrails saved.");
+          setFeedback("Follow-up rules saved.");
         } else if (action === "create_test_case") {
           setNewTitle("");
           setNewPrompt("");
           setNewFacts("");
-          setFeedback("Regression test case added.");
+          setFeedback("Practice question added.");
         } else {
-          setFeedback("Updated successfully.");
+          setFeedback("Updated.");
         }
         await loadData();
       }
@@ -126,7 +170,7 @@ export default function IntelligenceHubPage() {
         )
       : null;
 
-  const highIntentCount = (data?.profiles ?? []).filter((p) => p.buying_intent_score >= 65).length;
+  const readyToBuyCount = (data?.profiles ?? []).filter((p) => p.buying_intent_score >= 65).length;
   const activeSignalsCount = (data?.salesSignals ?? []).filter((s) => !s.resolved).length;
   const scheduledFollowupsCount = (data?.followups ?? []).filter(
     (f) => f.status === "scheduled"
@@ -138,14 +182,14 @@ export default function IntelligenceHubPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#8F8F8F]">
-            Six-Capability Engine
+            Customer &amp; Sales Helper
           </p>
           <h1 className="mt-1 font-display text-3xl font-medium tracking-tight text-[#FAFAFA]">
-            Intelligence Hub
+            Customer Insights
           </h1>
           <p className="mt-1.5 text-sm text-[#A3A3A3]">
-            Customer intelligence, cross-session contextual memory, sales signals, autonomous
-            follow-ups, and continuous evaluation — all running natively on your verified knowledge.
+            See who is ready to buy, what HARMEK remembers about your customers, automatic
+            follow-ups, and how well your assistant is answering questions.
           </p>
         </div>
         <Button
@@ -171,26 +215,26 @@ export default function IntelligenceHubPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="border-[#262626] bg-[#121212] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#8F8F8F]">High-Intent Customers</span>
+            <span className="text-xs font-medium text-[#8F8F8F]">Ready-to-Buy Customers</span>
             <Target className="h-4 w-4 text-[#A3A3A3]" />
           </div>
           <p className="mt-3 font-display text-3xl font-medium tabular-nums text-[#FAFAFA]">
-            {highIntentCount}
+            {readyToBuyCount}
           </p>
           <p className="mt-1 text-xs text-[#8F8F8F]">
-            {(data?.memories ?? []).length} active contextual memories
+            {(data?.memories ?? []).length} customer details remembered
           </p>
         </Card>
 
         <Card className="border-[#262626] bg-[#121212] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#8F8F8F]">Active Sales Signals</span>
+            <span className="text-xs font-medium text-[#8F8F8F]">Sales Opportunities</span>
             <TrendingUp className="h-4 w-4 text-[#A3A3A3]" />
           </div>
           <p className="mt-3 font-display text-3xl font-medium tabular-nums text-[#FAFAFA]">
             {activeSignalsCount}
           </p>
-          <p className="mt-1 text-xs text-[#8F8F8F]">Buying signals, objections & upsells</p>
+          <p className="mt-1 text-xs text-[#8F8F8F]">Buying signs &amp; customer concerns</p>
         </Card>
 
         <Card className="border-[#262626] bg-[#121212] p-5">
@@ -202,20 +246,20 @@ export default function IntelligenceHubPage() {
             {scheduledFollowupsCount}
           </p>
           <p className="mt-1 text-xs text-[#8F8F8F]">
-            Auto-follow-up {autoFollowup ? "enabled" : "paused"}
+            Auto follow-ups {autoFollowup ? "turned on" : "paused"}
           </p>
         </Card>
 
         <Card className="border-[#262626] bg-[#121212] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#8F8F8F]">Avg Evaluation Score</span>
+            <span className="text-xs font-medium text-[#8F8F8F]">Reply Quality Score</span>
             <Activity className="h-4 w-4 text-[#A3A3A3]" />
           </div>
           <p className="mt-3 font-display text-3xl font-medium tabular-nums text-[#FAFAFA]">
             {avgScore !== null ? `${avgScore}%` : "—"}
           </p>
           <p className="mt-1 text-xs text-[#8F8F8F]">
-            {(data?.testCases ?? []).length} regression test cases
+            {(data?.testCases ?? []).length} practice questions saved
           </p>
         </Card>
       </div>
@@ -224,10 +268,10 @@ export default function IntelligenceHubPage() {
       <div className="flex flex-wrap gap-2 border-b border-[#262626] pb-3">
         {(
           [
-            { key: "customer", label: "Customer & Memory", icon: BrainCircuit },
-            { key: "sales", label: "Sales Signals", icon: TrendingUp },
-            { key: "followups", label: "Autonomous Follow-Ups", icon: Clock },
-            { key: "evaluations", label: "Continuous Improvement", icon: ShieldCheck },
+            { key: "customer", label: "Customers & Memory", icon: BrainCircuit },
+            { key: "sales", label: "Buying Signs & Concerns", icon: TrendingUp },
+            { key: "followups", label: "Auto Follow-Ups", icon: Clock },
+            { key: "evaluations", label: "Reply Quality", icon: ShieldCheck },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -250,20 +294,22 @@ export default function IntelligenceHubPage() {
         })}
       </div>
 
-      {/* TAB 1: Customer Intelligence & Contextual Memory */}
+      {/* TAB 1: Customers & Memory */}
       {tab === "customer" && (
         <div className="grid gap-6 lg:grid-cols-2">
           <Card className="border-[#262626] bg-[#121212] p-6">
             <h2 className="font-display text-xl font-medium text-[#FAFAFA]">
-              Customer Intelligence Profiles
+              Who&apos;s Ready to Buy
             </h2>
             <p className="mt-1 text-xs text-[#8F8F8F]">
-              Automatically inferred budget ceilings, buying stages, and intent scores.
+              HARMEK spots each customer&apos;s budget, preferences, and how close they are to
+              buying.
             </p>
             <div className="mt-5 space-y-3">
               {(data?.profiles ?? []).length === 0 ? (
                 <p className="rounded-lg border border-dashed border-[#262626] p-6 text-center text-sm text-[#8F8F8F]">
-                  No customer profiles analyzed yet. They populate automatically as customers chat.
+                  No customer insights yet. They appear automatically as people chat with your
+                  business.
                 </p>
               ) : (
                 (data?.profiles ?? []).map((profile) => (
@@ -273,11 +319,13 @@ export default function IntelligenceHubPage() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-mono text-xs text-[#A3A3A3]">
-                        Contact {profile.contact_id.slice(0, 8)}
+                        Customer #{profile.contact_id.slice(0, 6)}
                       </span>
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline">{profile.buying_stage.replace("_", " ")}</Badge>
-                        <Badge variant="default">Intent {profile.buying_intent_score}/100</Badge>
+                        <Badge variant="outline">
+                          {STAGE_LABELS[profile.buying_stage] ?? profile.buying_stage}
+                        </Badge>
+                        <Badge variant="default">Interest {profile.buying_intent_score}%</Badge>
                       </div>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[#A3A3A3]">
@@ -286,13 +334,14 @@ export default function IntelligenceHubPage() {
                         <strong className="text-[#FAFAFA]">
                           {profile.budget_max
                             ? `${profile.budget_currency} ${Number(profile.budget_max).toLocaleString()}`
-                            : "Not stated"}
+                            : "Not shared yet"}
                         </strong>
                       </span>
                       <span>
-                        Sensitivity:{" "}
+                        Style:{" "}
                         <strong className="text-[#FAFAFA]">
-                          {profile.price_sensitivity.replace("_", " ")}
+                          {SENSITIVITY_LABELS[profile.price_sensitivity] ??
+                            profile.price_sensitivity}
                         </strong>
                       </span>
                     </div>
@@ -316,15 +365,15 @@ export default function IntelligenceHubPage() {
 
           <Card className="border-[#262626] bg-[#121212] p-6">
             <h2 className="font-display text-xl font-medium text-[#FAFAFA]">
-              Contextual Memory Timeline
+              What HARMEK Remembers
             </h2>
             <p className="mt-1 text-xs text-[#8F8F8F]">
-              Durable facts remembered across conversations with temporal superseding.
+              Helpful details saved across chats so customers never have to repeat themselves.
             </p>
             <div className="mt-5 space-y-2.5">
               {(data?.memories ?? []).length === 0 ? (
                 <p className="rounded-lg border border-dashed border-[#262626] p-6 text-center text-sm text-[#8F8F8F]">
-                  No active memories stored yet.
+                  Nothing saved yet. Budgets, delivery cities, and preferences will show up here.
                 </p>
               ) : (
                 (data?.memories ?? []).slice(0, 20).map((mem) => (
@@ -333,21 +382,16 @@ export default function IntelligenceHubPage() {
                     className="flex items-start justify-between gap-3 rounded-lg border border-[#262626] bg-[#0E0E0E] p-3.5"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#8F8F8F]">
-                          {mem.memory_type}
-                        </span>
-                        <span className="text-[11px] text-[#8F8F8F]">
-                          · {Math.round(Number(mem.confidence) * 100)}% conf
-                        </span>
-                      </div>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#8F8F8F]">
+                        {MEMORY_TYPE_LABELS[mem.memory_type] ?? mem.memory_type}
+                      </span>
                       <p className="mt-1 text-sm text-[#FAFAFA]">{mem.memory_value}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => void runAction("archive_memory", { memoryId: mem.id })}
                       className="rounded p-1.5 text-[#8F8F8F] transition-colors hover:bg-[#1C1C1C] hover:text-[#FAFAFA]"
-                      title="Archive memory"
+                      title="Remove this detail"
                     >
                       <Archive className="h-4 w-4" />
                     </button>
@@ -359,20 +403,20 @@ export default function IntelligenceHubPage() {
         </div>
       )}
 
-      {/* TAB 2: Sales Intelligence Signals */}
+      {/* TAB 2: Buying Signs & Concerns */}
       {tab === "sales" && (
         <Card className="border-[#262626] bg-[#121212] p-6">
           <h2 className="font-display text-xl font-medium text-[#FAFAFA]">
-            Detected Buying Signals, Objections & Opportunities
+            Customer Buying Signs &amp; Concerns
           </h2>
           <p className="mt-1 text-xs text-[#8F8F8F]">
-            Real-time commercial signals captured from live customer conversations with verified
-            response playbooks.
+            Moments where a customer showed interest in buying, asked about bulk orders, or had a
+            concern about price or trust.
           </p>
           <div className="mt-5 space-y-3">
             {(data?.salesSignals ?? []).length === 0 ? (
               <p className="rounded-lg border border-dashed border-[#262626] p-8 text-center text-sm text-[#8F8F8F]">
-                No sales signals recorded yet.
+                No buying signs or concerns spotted yet.
               </p>
             ) : (
               (data?.salesSignals ?? []).map((sig) => (
@@ -387,20 +431,20 @@ export default function IntelligenceHubPage() {
                       ) : (
                         <Sparkles className="h-4 w-4 text-[#FAFAFA]" />
                       )}
-                      <span className="text-sm font-medium text-[#FAFAFA]">
+                      <span className="text-sm font-medium capitalize text-[#FAFAFA]">
                         {sig.signal_type.replace(/_/g, " ")}
                       </span>
-                      <Badge variant="outline">{sig.signal_category.replace(/_/g, " ")}</Badge>
+                      <Badge variant="outline">
+                        {SIGNAL_CATEGORY_LABELS[sig.signal_category] ?? sig.signal_category}
+                      </Badge>
                     </div>
-                    <span className="font-mono text-xs text-[#8F8F8F]">
-                      Strength {sig.strength}/100
-                    </span>
                   </div>
                   {sig.excerpt && (
                     <p className="mt-2 text-xs italic text-[#A3A3A3]">&ldquo;{sig.excerpt}&rdquo;</p>
                   )}
                   <p className="mt-2 text-xs text-[#D4D4D4]">
-                    <strong className="text-[#FAFAFA]">Playbook:</strong> {sig.recommended_playbook}
+                    <strong className="text-[#FAFAFA]">Suggested reply tip:</strong>{" "}
+                    {sig.recommended_playbook}
                   </p>
                 </div>
               ))
@@ -409,20 +453,18 @@ export default function IntelligenceHubPage() {
         </Card>
       )}
 
-      {/* TAB 3: Autonomous Follow-Ups */}
+      {/* TAB 3: Auto Follow-Ups */}
       {tab === "followups" && (
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="border-[#262626] bg-[#121212] p-6">
-            <h2 className="font-display text-xl font-medium text-[#FAFAFA]">
-              Follow-Up Guardrails
-            </h2>
+            <h2 className="font-display text-xl font-medium text-[#FAFAFA]">Follow-Up Rules</h2>
             <p className="mt-1 text-xs text-[#8F8F8F]">
-              HARMEK automatically stops following up when a customer replies, opts out, converts,
-              or reaches your max attempt limit.
+              HARMEK gently checks back in with interested customers — and stops right away if they
+              reply, ask to stop, or complete their order.
             </p>
             <div className="mt-5 space-y-4">
               <label className="flex items-center justify-between gap-3 rounded-lg border border-[#262626] bg-[#0E0E0E] px-3.5 py-3 text-sm text-[#FAFAFA]">
-                <span>Enable autonomous follow-ups</span>
+                <span>Turn on automatic follow-ups</span>
                 <input
                   type="checkbox"
                   checked={autoFollowup}
@@ -432,7 +474,9 @@ export default function IntelligenceHubPage() {
               </label>
 
               <div>
-                <label className="block text-xs text-[#A3A3A3]">Max attempts per conversation</label>
+                <label className="block text-xs text-[#A3A3A3]">
+                  Maximum follow-up messages per chat
+                </label>
                 <Input
                   type="number"
                   min={1}
@@ -444,7 +488,9 @@ export default function IntelligenceHubPage() {
               </div>
 
               <div>
-                <label className="block text-xs text-[#A3A3A3]">Minimum delay (hours)</label>
+                <label className="block text-xs text-[#A3A3A3]">
+                  Wait before following up (hours)
+                </label>
                 <Input
                   type="number"
                   min={1}
@@ -466,19 +512,19 @@ export default function IntelligenceHubPage() {
                   })
                 }
               >
-                Save Guardrails
+                Save Follow-Up Rules
               </Button>
             </div>
           </Card>
 
           <Card className="border-[#262626] bg-[#121212] p-6 lg:col-span-2">
             <h2 className="font-display text-xl font-medium text-[#FAFAFA]">
-              Follow-Up Queue & Stop Audit
+              Upcoming &amp; Past Follow-Ups
             </h2>
             <div className="mt-5 space-y-3">
               {(data?.followups ?? []).length === 0 ? (
                 <p className="rounded-lg border border-dashed border-[#262626] p-8 text-center text-sm text-[#8F8F8F]">
-                  No autonomous follow-ups scheduled yet.
+                  No follow-up messages scheduled yet.
                 </p>
               ) : (
                 (data?.followups ?? []).map((f) => (
@@ -489,10 +535,10 @@ export default function IntelligenceHubPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Badge variant={f.status === "scheduled" ? "default" : "outline"}>
-                          {f.status.replace(/_/g, " ")}
+                          {FOLLOWUP_STATUS_LABELS[f.status] ?? f.status.replace(/_/g, " ")}
                         </Badge>
                         <span className="font-mono text-xs text-[#8F8F8F]">
-                          Attempt {f.attempt_number}/{f.max_attempts} · {f.channel}
+                          Message {f.attempt_number} of {f.max_attempts} · {f.channel}
                         </span>
                       </div>
                       {f.status === "scheduled" && (
@@ -509,8 +555,8 @@ export default function IntelligenceHubPage() {
                     <p className="mt-2.5 text-sm text-[#D4D4D4]">{f.draft_message}</p>
                     <p className="mt-2 text-xs text-[#8F8F8F]">
                       {f.stop_reason
-                        ? `Stopped: ${f.stop_reason}`
-                        : `Scheduled for ${new Date(f.scheduled_for).toLocaleString()}`}
+                        ? f.stop_reason
+                        : `Planned for ${new Date(f.scheduled_for).toLocaleString()}`}
                     </p>
                   </div>
                 ))
@@ -520,17 +566,17 @@ export default function IntelligenceHubPage() {
         </div>
       )}
 
-      {/* TAB 4: Continuous Improvement & Evaluations */}
+      {/* TAB 4: Reply Quality */}
       {tab === "evaluations" && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#262626] bg-[#121212] p-5">
             <div>
               <h2 className="font-display text-xl font-medium text-[#FAFAFA]">
-                Measurable Evaluation & Regression Suite
+                Check &amp; Improve Reply Quality
               </h2>
               <p className="mt-1 text-xs text-[#8F8F8F]">
-                Score live conversations, track grounding & objection handling, and export
-                Promptfoo-compatible YAML suites for CI.
+                Review how accurate and helpful HARMEK&apos;s replies were, and save practice
+                questions to double-check future updates.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -541,7 +587,7 @@ export default function IntelligenceHubPage() {
                 onClick={() => void runAction("run_evaluations")}
               >
                 <Activity className="mr-1.5 h-4 w-4" />
-                Evaluate Conversations
+                Check Recent Chats
               </Button>
               <Button
                 size="sm"
@@ -549,28 +595,19 @@ export default function IntelligenceHubPage() {
                 onClick={() => void runAction("run_test_suite")}
               >
                 <Play className="mr-1.5 h-4 w-4" />
-                Run Regression Suite
+                Run Practice Questions
               </Button>
-              <a
-                href="/api/dashboard/intelligence?section=promptfoo"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#383838] bg-[#1C1C1C] px-3 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#262626]"
-              >
-                <Download className="h-3.5 w-3.5" />
-                Export Promptfoo YAML
-              </a>
             </div>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            {/* Conversation Evaluations */}
+            {/* Chat Scorecards */}
             <Card className="border-[#262626] bg-[#121212] p-6">
-              <h3 className="font-display text-lg font-medium text-[#FAFAFA]">
-                Conversation Scorecards
-              </h3>
+              <h3 className="font-display text-lg font-medium text-[#FAFAFA]">Chat Scorecards</h3>
               <div className="mt-4 space-y-3">
                 {(data?.evaluations ?? []).length === 0 ? (
                   <p className="rounded-lg border border-dashed border-[#262626] p-6 text-center text-sm text-[#8F8F8F]">
-                    Click &ldquo;Evaluate Conversations&rdquo; to score recent threads.
+                    Click &ldquo;Check Recent Chats&rdquo; to see how your assistant is doing.
                   </p>
                 ) : (
                   (data?.evaluations ?? []).map((ev) => (
@@ -579,15 +616,17 @@ export default function IntelligenceHubPage() {
                       className="rounded-lg border border-[#262626] bg-[#0E0E0E] p-4"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <Badge variant="outline">{ev.outcome}</Badge>
+                        <Badge variant="outline" className="capitalize">
+                          {ev.outcome}
+                        </Badge>
                         <span className="font-mono text-sm font-medium text-[#FAFAFA]">
                           {ev.overall_score}/100
                         </span>
                       </div>
                       <div className="mt-2.5 grid grid-cols-3 gap-2 text-xs text-[#A3A3A3]">
-                        <span>Grounding: {ev.grounding_score}%</span>
+                        <span>Accuracy: {ev.grounding_score}%</span>
                         <span>Helpful: {ev.helpfulness_score}%</span>
-                        <span>Objections: {ev.objection_handling_score}%</span>
+                        <span>Concerns: {ev.objection_handling_score}%</span>
                       </div>
                       <p className="mt-2.5 text-xs text-[#D4D4D4]">{ev.improvement_suggestion}</p>
                     </div>
@@ -596,24 +635,27 @@ export default function IntelligenceHubPage() {
               </div>
             </Card>
 
-            {/* Regression Test Cases */}
+            {/* Practice Questions */}
             <Card className="border-[#262626] bg-[#121212] p-6">
               <h3 className="font-display text-lg font-medium text-[#FAFAFA]">
-                Regression Test Cases
+                Practice Questions
               </h3>
+              <p className="mt-1 text-xs text-[#8F8F8F]">
+                Save common customer questions and the key details HARMEK should always include.
+              </p>
               <div className="mt-4 space-y-3 rounded-lg border border-[#262626] bg-[#0E0E0E] p-4">
                 <Input
-                  placeholder="Test title (e.g. Delivery turnaround accuracy)"
+                  placeholder="Short name (e.g. Delivery time check)"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                 />
                 <Input
-                  placeholder="Customer prompt (e.g. How long does delivery take?)"
+                  placeholder="What a customer might ask (e.g. How fast do you deliver?)"
                   value={newPrompt}
                   onChange={(e) => setNewPrompt(e.target.value)}
                 />
                 <Input
-                  placeholder="Expected facts (comma-separated, e.g. 24 hours, Lagos)"
+                  placeholder="Words the reply must include (comma-separated, e.g. 24 hours, Lagos)"
                   value={newFacts}
                   onChange={(e) => setNewFacts(e.target.value)}
                 />
@@ -622,7 +664,7 @@ export default function IntelligenceHubPage() {
                   disabled={!newPrompt.trim() || busyAction === "create_test_case"}
                   onClick={() =>
                     void runAction("create_test_case", {
-                      title: newTitle || "Customer prompt check",
+                      title: newTitle || "Customer question check",
                       customer_prompt: newPrompt,
                       expected_facts: newFacts
                         .split(",")
@@ -632,7 +674,7 @@ export default function IntelligenceHubPage() {
                   }
                 >
                   <Plus className="mr-1.5 h-4 w-4" />
-                  Add Test Case
+                  Save Practice Question
                 </Button>
               </div>
 
@@ -646,7 +688,9 @@ export default function IntelligenceHubPage() {
                       <span className="text-sm font-medium text-[#FAFAFA]">{tc.title}</span>
                       {tc.last_pass !== null && (
                         <Badge variant={tc.last_pass ? "default" : "outline"}>
-                          {tc.last_pass ? `PASS (${tc.last_score}%)` : `FAIL (${tc.last_score}%)`}
+                          {tc.last_pass
+                            ? `Passed (${tc.last_score}%)`
+                            : `Needs review (${tc.last_score}%)`}
                         </Badge>
                       )}
                     </div>
@@ -655,6 +699,35 @@ export default function IntelligenceHubPage() {
                 ))}
               </div>
             </Card>
+          </div>
+
+          {/* Quiet Advanced Developer Option */}
+          <div className="rounded-xl border border-[#262626] bg-[#0E0E0E] px-5 py-3.5">
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((prev) => !prev)}
+              className="flex w-full items-center justify-between text-left text-xs font-medium text-[#8F8F8F] transition-colors hover:text-[#D4D4D4]"
+            >
+              <span>Advanced options (for developers)</span>
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-200 ${showAdvanced ? "rotate-180" : ""}`}
+              />
+            </button>
+            {showAdvanced && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#262626] pt-3">
+                <p className="text-xs text-[#8F8F8F]">
+                  Export your saved practice questions as a Promptfoo YAML test file for automated
+                  developer checks.
+                </p>
+                <a
+                  href="/api/dashboard/intelligence?section=promptfoo"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#383838] bg-[#1C1C1C] px-3 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#262626]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download Promptfoo YAML
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}

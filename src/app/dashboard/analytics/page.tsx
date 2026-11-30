@@ -75,10 +75,9 @@ export default function AnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Analytics</h1>
+          <h1 className="font-display text-3xl font-medium tracking-tight text-white">Analytics</h1>
           <p className="mt-1 text-sm text-[#A3A3A3]">
-            Real database metrics separating handled conversations, resolutions, leads, and
-            recorded sales.
+            See how HARMEK is helping customers, capturing leads, and supporting your sales.
           </p>
         </div>
         <div className="flex gap-2">
@@ -89,7 +88,7 @@ export default function AnalyticsPage() {
               variant={days === d ? "default" : "secondary"}
               onClick={() => setDays(d)}
             >
-              Last {d}d
+              Last {d} days
             </Button>
           ))}
         </div>
@@ -98,12 +97,12 @@ export default function AnalyticsPage() {
       {/* Distinct Outcome Metrics */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {[
-          { label: "Conversations Handled (AI)", value: String(s?.aiHandledConversations ?? 0) },
-          { label: "Conversations Resolved", value: String(s?.resolvedConversations ?? 0) },
-          { label: "Leads Captured", value: String(s?.leadsCaptured ?? 0) },
-          { label: "Sales Completed (Verified)", value: String(s?.salesCompleted ?? 0) },
+          { label: "Chats Handled by HARMEK", value: String(s?.aiHandledConversations ?? 0) },
+          { label: "Chats Resolved", value: String(s?.resolvedConversations ?? 0) },
+          { label: "New Leads", value: String(s?.leadsCaptured ?? 0) },
+          { label: "Confirmed Sales", value: String(s?.salesCompleted ?? 0) },
           {
-            label: "Staff-Verified Revenue",
+            label: "Confirmed Revenue",
             value: `$${(s?.verifiedRevenueTotal ?? 0).toLocaleString("en-US", {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
@@ -122,7 +121,7 @@ export default function AnalyticsPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardContent className="p-5">
-            <p className="text-xs text-[#A3A3A3]">Average First Response</p>
+            <p className="text-xs text-[#A3A3A3]">Average Reply Speed</p>
             <p className="mt-1 text-xl font-semibold text-white">
               {s?.avgFirstResponseMs ? `${(s.avgFirstResponseMs / 1000).toFixed(2)}s` : "No data yet"}
             </p>
@@ -130,7 +129,7 @@ export default function AnalyticsPage() {
         </Card>
         <Card>
           <CardContent className="p-5">
-            <p className="text-xs text-[#A3A3A3]">Native Engine Messages</p>
+            <p className="text-xs text-[#A3A3A3]">Built-In AI Replies</p>
             <p className="mt-1 text-xl font-semibold text-white">
               {s?.nativeMessagesUsed ?? 0}
             </p>
@@ -138,7 +137,7 @@ export default function AnalyticsPage() {
         </Card>
         <Card>
           <CardContent className="p-5">
-            <p className="text-xs text-[#A3A3A3]">Enhanced AI Messages</p>
+            <p className="text-xs text-[#A3A3A3]">Extra AI Replies</p>
             <p className="mt-1 text-xl font-semibold text-white">
               {s?.enhancedMessagesUsed ?? 0}
             </p>
@@ -149,15 +148,15 @@ export default function AnalyticsPage() {
       {/* Chart */}
       <Card>
         <CardHeader>
-          <CardTitle>AI vs. Human Conversation Volume</CardTitle>
-          <CardDescription>Daily breakdown over the selected period.</CardDescription>
+          <CardTitle>Daily Chats: HARMEK vs. Your Team</CardTitle>
+          <CardDescription>How many chats HARMEK answered compared to your staff each day.</CardDescription>
         </CardHeader>
         <CardContent>
           {!data?.dailySeries || data.dailySeries.length === 0 ? (
             <EmptyState
               icon={<BarChart3 className="h-5 w-5" />}
-              title="No conversation volume recorded in this window"
-              description="Charts populate automatically from real customer interactions."
+              title="No chats recorded in this period"
+              description="This chart fills in automatically as customers message your business."
             />
           ) : (
             <div className="h-72 w-full">
@@ -173,8 +172,8 @@ export default function AnalyticsPage() {
                       color: "#F8FAFC",
                     }}
                   />
-                  <Bar dataKey="ai" name="AI-Handled" fill="#FFFFFF" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="human" name="Human-Handled" fill="#D4D4D4" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="ai" name="HARMEK" fill="#FFFFFF" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="human" name="Your Team" fill="#D4D4D4" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -182,21 +181,20 @@ export default function AnalyticsPage() {
         </CardContent>
       </Card>
 
-      {/* Customer Challenges & Business Outcome Insights */}
+      {/* Customer Themes & Growth Tips */}
       <Card>
         <CardHeader>
-          <CardTitle>Customer Challenges &amp; Business Outcome Insights</CardTitle>
+          <CardTitle>What Customers Care About Most</CardTitle>
           <CardDescription>
-            Interprets real customer messages to uncover recurring pain points and connect them
-            to actionable growth improvements.
+            Common topics and concerns from customer chats, with simple ways to win more sales.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {!data?.customerInsights || data.customerInsights.length === 0 ? (
             <EmptyState
               icon={<BarChart3 className="h-5 w-5" />}
-              title="No recurring customer challenges detected yet"
-              description="As customers share goals, hesitations, or problems in chat, Harmek interprets the patterns and recommends business improvements here."
+              title="No common customer themes yet"
+              description="As customers ask questions or share concerns in chat, HARMEK summarizes the patterns and suggests helpful improvements here."
             />
           ) : (
             <div className="space-y-3">
@@ -215,7 +213,7 @@ export default function AnalyticsPage() {
                     &ldquo;{ins.sampleCustomerQuote}&rdquo;
                   </p>
                   <p className="mt-2 text-xs leading-relaxed text-[#D4D4D4]">
-                    <strong className="text-[#D4D4D4]">Business Action:</strong>{" "}
+                    <strong className="text-[#FAFAFA]">Suggested action:</strong>{" "}
                     {ins.businessOutcomeRecommendation}
                   </p>
                 </div>
@@ -225,19 +223,19 @@ export default function AnalyticsPage() {
         </CardContent>
       </Card>
 
-      {/* Knowledge Gap Report */}
+      {/* Missing Answers Report */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Knowledge Gap Report</CardTitle>
+              <CardTitle>Questions Missing an Answer</CardTitle>
               <CardDescription>
-                Real customer questions that Harmek could not answer with verified information.
+                Real questions customers asked that aren&apos;t in your business info yet.
               </CardDescription>
             </div>
             <Link href="/dashboard/knowledge">
               <Button size="sm" variant="secondary">
-                Update Knowledge Base
+                Add Business Info
               </Button>
             </Link>
           </div>
@@ -246,8 +244,8 @@ export default function AnalyticsPage() {
           {!data?.unansweredQuestions || data.unansweredQuestions.length === 0 ? (
             <EmptyState
               icon={<HelpCircle className="h-5 w-5" />}
-              title="No unanswered questions recorded"
-              description="When customers ask questions outside your verified business knowledge, they will be listed here."
+              title="No unanswered questions"
+              description="Whenever a customer asks something outside your saved business info, it will appear here."
             />
           ) : (
             <div className="space-y-2.5">
@@ -258,7 +256,7 @@ export default function AnalyticsPage() {
                 >
                   <span className="text-[#FAFAFA]">{q.question}</span>
                   <Badge variant="warning">
-                    {q.detected_intent?.replace(/_/g, " ") || "unmatched"}
+                    {q.detected_intent?.replace(/_/g, " ") || "Needs answer"}
                   </Badge>
                 </div>
               ))}
