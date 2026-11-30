@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Bot,
-  CheckCircle2,
   HelpCircle,
   MessageSquare,
   UserCheck,

@@ -544,7 +544,7 @@ export function OnboardingWizard({
           <CardHeader>
             <CardTitle>Choose your assistant&apos;s personality</CardTitle>
             <CardDescription>
-              No prompt writing needed. Pick how you want Sage to greet and speak to customers.
+              No prompt writing needed. Pick how you want HARMEK to greet and speak to customers.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -600,7 +600,7 @@ export function OnboardingWizard({
           <CardHeader>
             <CardTitle>Set boundaries &amp; human handoff rules</CardTitle>
             <CardDescription>
-              Tell Sage which topics to avoid and when to bring in a human team member.
+              Tell HARMEK which topics to avoid and when to bring in a human team member.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -645,7 +645,7 @@ export function OnboardingWizard({
           <CardHeader>
             <CardTitle>Test {assistantName} with real customer questions</CardTitle>
             <CardDescription>
-              Ask about your products, prices, hours, or delivery. Notice how Sage cites its
+              Ask about your products, prices, hours, or delivery. Notice how HARMEK cites its
               knowledge sources and avoids guessing.
             </CardDescription>
           </CardHeader>
@@ -718,7 +718,7 @@ export function OnboardingWizard({
             <CardDescription>
               {activated
                 ? "Your 14-day free trial has started. Copy the script below onto your website to go live."
-                : "Activating Sage starts your 14-day free trial (no credit card required) and enables live website chat."}
+                : "Activating HARMEK starts your 14-day free trial (no credit card required) and enables live website chat."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
